@@ -1,0 +1,1292 @@
+<div id="teamQuizApp">
+  <style>
+    #teamQuizApp {
+      --teal-dark: #013a40;
+      --teal-mid: #008891;
+      --teal-bright: #02c39a;
+      --mint: #e6f4f2;
+      --card: #ffffff;
+      --ink: #1b3030;
+      --muted: #5b6f6f;
+      --gold: #ffd166;
+      --danger: #ef476f;
+      --success: #06d6a0;
+      --shadow: 0 14px 35px rgba(1, 58, 64, 0.22);
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      max-width: 980px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, #f8fffd 0%, #e6f4f2 48%, #d8fbf2 100%);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    #teamQuizApp * {
+      box-sizing: border-box;
+    }
+
+    .quiz-hero {
+      position: relative;
+      padding: 34px 28px;
+      background:
+        radial-gradient(circle at 92% 8%, rgba(2,195,154,0.28) 0 95px, transparent 98px),
+        linear-gradient(135deg, #013a40, #006d77 70%, #008891);
+      color: white;
+      overflow: hidden;
+    }
+
+    .quiz-hero::after {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      right: -80px;
+      bottom: -90px;
+      background: rgba(2,195,154,0.20);
+      filter: blur(1px);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .quiz-kicker {
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-size: 0.74rem;
+      color: var(--teal-bright);
+      font-weight: 700;
+    }
+
+    .quiz-title {
+      margin: 8px 0 8px;
+      font-size: clamp(1.8rem, 4vw, 3.1rem);
+      line-height: 1.05;
+    }
+
+    .quiz-subtitle {
+      max-width: 700px;
+      margin: 0;
+      color: #e6f4f2;
+      font-size: 1rem;
+      line-height: 1.55;
+    }
+
+    .quiz-shell {
+      padding: 24px;
+    }
+
+    .top-panel {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .panel-card {
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(0,136,145,0.16);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 8px 25px rgba(1,58,64,0.08);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .stat {
+      background: #f3fffc;
+      border-radius: 15px;
+      padding: 12px;
+      border: 1px solid rgba(2,195,154,0.18);
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      color: var(--teal-dark);
+      font-size: 1.2rem;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .progress-wrap {
+      margin-top: 14px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      height: 14px;
+      background: #d6ece8;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--teal-bright), var(--gold));
+      border-radius: 999px;
+      transition: width 450ms ease;
+      box-shadow: 0 0 18px rgba(2,195,154,0.55);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 8px 10px;
+      background: #eef7f5;
+      color: #526767;
+      border: 1px solid #d5e9e6;
+      font-size: 0.82rem;
+      transition: transform 250ms ease, box-shadow 250ms ease, background 250ms ease;
+    }
+
+    .badge.unlocked {
+      color: #103f3d;
+      background: linear-gradient(135deg, #fff8d7, #d8fff3);
+      border-color: rgba(255,209,102,0.8);
+      box-shadow: 0 0 18px rgba(255,209,102,0.35);
+      transform: translateY(-2px);
+    }
+
+    .sound-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      user-select: none;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .sound-toggle input {
+      accent-color: var(--teal-mid);
+    }
+
+    .question-card {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 22px;
+      border: 1px solid rgba(0,136,145,0.15);
+      box-shadow: 0 10px 30px rgba(1,58,64,0.12);
+      animation: riseIn 340ms ease both;
+    }
+
+    @keyframes riseIn {
+      from {
+        transform: translateY(14px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .question-type {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--teal-dark);
+      background: #e8fff8;
+      border: 1px solid rgba(2,195,154,0.25);
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .question-title {
+      margin: 14px 0 12px;
+      font-size: 1.35rem;
+      color: var(--teal-dark);
+      line-height: 1.3;
+    }
+
+    .scenario-box {
+      background: linear-gradient(135deg, #f4fffb, #e6f4f2);
+      border-left: 5px solid var(--teal-bright);
+      border-radius: 16px;
+      padding: 14px;
+      color: #304b4b;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .answer-list {
+      display: grid;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .answer-option {
+      border: 2px solid #d8ebe7;
+      background: #fbfffe;
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform 180ms ease, border 180ms ease, box-shadow 180ms ease, background 180ms ease;
+      text-align: left;
+      width: 100%;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    .answer-option:hover,
+    .answer-option:focus {
+      border-color: var(--teal-bright);
+      box-shadow: 0 0 0 4px rgba(2,195,154,0.12);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    .answer-option.selected {
+      background: #e9fff8;
+      border-color: var(--teal-mid);
+    }
+
+    .answer-option.correct {
+      background: #e7fff6;
+      border-color: var(--success);
+      box-shadow: 0 0 0 4px rgba(6,214,160,0.12);
+    }
+
+    .answer-option.incorrect {
+      background: #fff0f4;
+      border-color: var(--danger);
+      box-shadow: 0 0 0 4px rgba(239,71,111,0.10);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 16px;
+    }
+
+    .quiz-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 700;
+      color: white;
+      background: linear-gradient(135deg, var(--teal-mid), var(--teal-dark));
+      cursor: pointer;
+      transition: transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+      box-shadow: 0 8px 18px rgba(1,58,64,0.22);
+    }
+
+    .quiz-btn:hover,
+    .quiz-btn:focus {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(1,58,64,0.26);
+      outline: none;
+    }
+
+    .quiz-btn.secondary {
+      background: #edf8f5;
+      color: var(--teal-dark);
+      border: 1px solid #c9e9e2;
+      box-shadow: none;
+    }
+
+    .quiz-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .hint-box,
+    .feedback-box {
+      margin-top: 14px;
+      border-radius: 16px;
+      padding: 14px;
+      line-height: 1.5;
+    }
+
+    .hint-box {
+      background: #fff8df;
+      border: 1px solid rgba(255,209,102,0.75);
+      color: #6f5311;
+    }
+
+    .feedback-box {
+      background: #f0fffb;
+      border: 1px solid rgba(2,195,154,0.28);
+      color: #143f3e;
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+      animation: glowPulse 600ms ease both;
+    }
+
+    @keyframes glowPulse {
+      0% {
+        box-shadow: 0 0 0 rgba(2,195,154,0);
+      }
+      50% {
+        box-shadow: 0 0 26px rgba(2,195,154,0.30);
+      }
+      100% {
+        box-shadow: 0 0 0 rgba(2,195,154,0);
+      }
+    }
+
+    .drag-zone {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .drag-bank,
+    .drop-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .drag-bank {
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      padding: 12px;
+      border-radius: 18px;
+      background: #f2fbf9;
+      border: 1px dashed #a3dcd2;
+    }
+
+    .drag-item {
+      padding: 12px;
+      background: white;
+      border: 2px solid #d7e9e5;
+      border-radius: 14px;
+      cursor: grab;
+      box-shadow: 0 6px 14px rgba(1,58,64,0.08);
+      user-select: none;
+    }
+
+    .drag-item:focus {
+      outline: 3px solid rgba(2,195,154,0.45);
+    }
+
+    .drop-row {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .drop-label,
+    .drop-target {
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .drop-label {
+      background: var(--teal-dark);
+      color: white;
+      font-weight: 700;
+    }
+
+    .drop-target {
+      min-height: 54px;
+      background: #fbfffe;
+      border: 2px dashed #b7dcd5;
+    }
+
+    .drop-target.over {
+      border-color: var(--teal-bright);
+      background: #ecfff9;
+    }
+
+    .drop-target .drag-item {
+      margin: 0;
+      cursor: grab;
+    }
+
+    .order-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .order-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 2px solid #d8ebe7;
+      background: #fbfffe;
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .move-buttons {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .move-buttons button {
+      border: 1px solid #cce5df;
+      background: #f1fffb;
+      color: var(--teal-dark);
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+
+    .victory {
+      text-align: center;
+      background:
+        radial-gradient(circle at 10% 18%, rgba(255,209,102,0.33), transparent 120px),
+        radial-gradient(circle at 88% 12%, rgba(2,195,154,0.35), transparent 120px),
+        linear-gradient(135deg, #013a40, #006d77);
+      color: white;
+      border-radius: 24px;
+      padding: 30px 22px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .victory h2 {
+      font-size: clamp(1.7rem, 4vw, 3rem);
+      margin: 0 0 10px;
+    }
+
+    .victory p {
+      color: #e6f4f2;
+      line-height: 1.55;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .summary-card {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .summary-card strong {
+      display: block;
+      color: var(--gold);
+      font-size: 1.6rem;
+      margin-bottom: 4px;
+    }
+
+    .sparkle {
+      position: fixed;
+      pointer-events: none;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--gold);
+      animation: sparkle 850ms ease-out forwards;
+      z-index: 9999;
+    }
+
+    @keyframes sparkle {
+      0% {
+        transform: translateY(0) scale(0.8);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-60px) scale(0.1);
+        opacity: 0;
+      }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 760px) {
+      .quiz-shell {
+        padding: 16px;
+      }
+
+      .top-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .stat-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .drop-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+
+  <section class="quiz-hero">
+    <div class="hero-content">
+      <div class="quiz-kicker">BSBXTW301 Knowledge Quest</div>
+      <h1 class="quiz-title">Work in a Team: Badge Challenge</h1>
+      <p class="quiz-subtitle">
+        Build teamwork confidence by answering questions, unlocking badges, levelling up, and reviewing clear feedback after every response.
+      </p>
+    </div>
+  </section>
+
+  <main class="quiz-shell">
+    <section class="top-panel" aria-label="Quiz progress and achievements">
+      <div class="panel-card">
+        <strong id="levelLabel">Level 1: Team Starter</strong>
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span id="progressText">Question 1 of 10</span>
+            <span id="levelProgressText">0% complete</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat"><strong id="scoreText">0</strong><span>points</span></div>
+          <div class="stat"><strong id="streakText">0</strong><span>streak</span></div>
+          <div class="stat"><strong id="badgeText">0</strong><span>badges</span></div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <strong>Badge rewards</strong>
+        <div class="badge-row" id="badgeRow" aria-live="polite"></div>
+        <label class="sound-toggle">
+          <input type="checkbox" id="soundToggle" checked>
+          Gentle sound effects
+        </label>
+      </div>
+    </section>
+
+    <section id="quizArea" aria-live="polite"></section>
+  </main>
+
+  <script>
+    (function () {
+      const app = document.getElementById("teamQuizApp");
+      const quizArea = app.querySelector("#quizArea");
+      const progressFill = app.querySelector("#progressFill");
+      const progressText = app.querySelector("#progressText");
+      const levelProgressText = app.querySelector("#levelProgressText");
+      const levelLabel = app.querySelector("#levelLabel");
+      const scoreText = app.querySelector("#scoreText");
+      const streakText = app.querySelector("#streakText");
+      const badgeText = app.querySelector("#badgeText");
+      const badgeRow = app.querySelector("#badgeRow");
+      const soundToggle = app.querySelector("#soundToggle");
+
+      const badges = [
+        { id: "starter", icon: "🤝", name: "Team Starter", rule: s => s.answered >= 1 },
+        { id: "listener", icon: "👂", name: "Active Listener", rule: s => s.correctByTopic.participation >= 1 },
+        { id: "planner", icon: "🧭", name: "Action Planner", rule: s => s.correctByTopic.planning >= 1 },
+        { id: "negotiator", icon: "⚖️", name: "Win-Win Negotiator", rule: s => s.correctByTopic.negotiation >= 1 },
+        { id: "champion", icon: "🏆", name: "Team Champion", rule: s => s.score >= 80 }
+      ];
+
+      const levels = [
+        { min: 0, label: "Level 1: Team Starter" },
+        { min: 30, label: "Level 2: Team Contributor" },
+        { min: 60, label: "Level 3: Team Builder" },
+        { min: 90, label: "Level 4: Team Champion" }
+      ];
+
+      const baseQuestions = [
+        {
+          id: "q1",
+          type: "Multiple choice",
+          topic: "teamwork",
+          points: 10,
+          prompt: "Which statement best describes a workplace team?",
+          hint: "Think about people working together toward a shared outcome.",
+          explanation: "A workplace team brings workers together to achieve something, often through cooperation and communication.",
+          answers: [
+            { text: "A group of workers who come together to achieve a common goal", correct: true },
+            { text: "A group of people who always do the same task alone", correct: false },
+            { text: "A manager who gives instructions to workers without discussion", correct: false },
+            { text: "A meeting where people only report completed work", correct: false }
+          ]
+        },
+        {
+          id: "q2",
+          type: "Multiple select",
+          topic: "teamwork",
+          points: 12,
+          prompt: "Select three benefits of teamwork.",
+          hint: "Look for outcomes created by sharing, learning, communicating, and supporting.",
+          explanation: "Teamwork can improve communication, help people learn from peers, and create shared responsibility.",
+          multi: true,
+          answers: [
+            { text: "Better communication", correct: true },
+            { text: "Learning from peers", correct: true },
+            { text: "Shared responsibility", correct: true },
+            { text: "Avoiding all decisions", correct: false },
+            { text: "Stopping people from sharing opinions", correct: false }
+          ]
+        },
+        {
+          id: "q3",
+          type: "True or false",
+          topic: "participation",
+          points: 8,
+          prompt: "Active participation includes allowing other people's contributions to be heard.",
+          hint: "Active participation is not only about speaking. It also includes making space for others.",
+          explanation: "Active participation means contributing, getting involved, doing allocated tasks, and allowing others to be heard.",
+          answers: [
+            { text: "True", correct: true },
+            { text: "False", correct: false }
+          ]
+        },
+        {
+          id: "q4",
+          type: "Scenario",
+          topic: "participation",
+          points: 10,
+          scenario: "Your group is deciding how to divide a project. One student has been quiet, while another is doing most of the talking.",
+          prompt: "What is the best team-focused response?",
+          hint: "Choose the response that keeps participation positive and balanced.",
+          explanation: "A supportive team makes room for ideas, listens actively, and avoids one person taking over.",
+          answers: [
+            { text: "Invite the quieter student to share and ask the talkative student to help capture ideas", correct: true },
+            { text: "Let the loudest person decide because it is faster", correct: false },
+            { text: "Make a joke about the quiet student to get them talking", correct: false },
+            { text: "Withdraw from the group and let others finish the task", correct: false }
+          ]
+        },
+        {
+          id: "q5",
+          type: "Drag and drop",
+          topic: "teamwork",
+          points: 14,
+          prompt: "Match each successful team pillar with its best example.",
+          hint: "Match the behaviour to the pillar it supports.",
+          explanation: "Successful teams need time management, active participation, open negotiation, and supportive cooperation working together.",
+          drag: true,
+          pairs: [
+            { label: "Effective time management", match: "Meetings start and finish on time" },
+            { label: "Active participation", match: "Every member contributes ideas" },
+            { label: "Open negotiation", match: "Members talk through disagreements" },
+            { label: "Supportive cooperation", match: "The team looks after each other" }
+          ]
+        },
+        {
+          id: "q6",
+          type: "Multiple choice",
+          topic: "negotiation",
+          points: 10,
+          prompt: "What is the goal of negotiation in a team?",
+          hint: "The best outcome helps the group move forward without damaging relationships.",
+          explanation: "The goal is a win-win result where both sides give and receive so a common path forward is found.",
+          answers: [
+            { text: "A win-win result where both sides can accept the outcome", correct: true },
+            { text: "One person wins and the other gives up everything", correct: false },
+            { text: "Avoiding discussion so conflict disappears", correct: false },
+            { text: "Letting the strongest speaker decide", correct: false }
+          ]
+        },
+        {
+          id: "q7",
+          type: "Scenario",
+          topic: "decision",
+          points: 10,
+          scenario: "Your team has two possible solutions for a task. Both sound useful, but each has different risks.",
+          prompt: "Which decision-making question should the team ask?",
+          hint: "Use the question style from the lesson for comparing outcomes.",
+          explanation: "The 'If... then...' process helps a team weigh options, alternatives, and likely outcomes before committing.",
+          answers: [
+            { text: "If we do this, then what will happen?", correct: true },
+            { text: "Who spoke first?", correct: false },
+            { text: "Which option needs the least discussion?", correct: false },
+            { text: "Can we avoid choosing anything?", correct: false }
+          ]
+        },
+        {
+          id: "q8",
+          type: "Ordering",
+          topic: "planning",
+          points: 14,
+          prompt: "Put these task allocation steps in the best order.",
+          hint: "Start by understanding the work, then decide what must stay with the leader, then distribute variety fairly.",
+          explanation: "A fair allocation process starts by listing tasks, identifying tasks the leader must do and why, then building a pattern that gives everyone a range of tasks.",
+          order: true,
+          items: [
+            "List all section tasks in order of importance",
+            "Mark the tasks you must do yourself and why",
+            "Build a pattern giving everyone a range of tasks"
+          ]
+        },
+        {
+          id: "q9",
+          type: "Multiple select",
+          topic: "planning",
+          points: 12,
+          prompt: "Which questions belong in an action plan? Select all that apply.",
+          hint: "An action plan clarifies the task, steps, people, resources, deadlines, risks, and parallel work.",
+          explanation: "An effective action plan asks what the task is, what steps are needed, who is involved, what resources are required, deadlines, risks, and which steps can run at the same time.",
+          multi: true,
+          answers: [
+            { text: "What is the task at hand?", correct: true },
+            { text: "What materials or resources are needed?", correct: true },
+            { text: "What are the deadlines?", correct: true },
+            { text: "Which team member should be ignored?", correct: false },
+            { text: "How can we avoid reviewing the work?", correct: false }
+          ]
+        },
+        {
+          id: "q10",
+          type: "Multiple choice",
+          topic: "communication",
+          points: 10,
+          prompt: "Which option is a communication barrier mentioned in the lesson?",
+          hint: "Think about differences between people and the physical workplace.",
+          explanation: "Communication barriers can include personality differences, physical factors, and differences in language or values.",
+          answers: [
+            { text: "Personality differences", correct: true },
+            { text: "Clearly defined responsibilities", correct: false },
+            { text: "A fair action plan", correct: false },
+            { text: "A win-win agreement", correct: false }
+          ]
+        },
+        {
+          id: "q11",
+          type: "Scenario",
+          topic: "representation",
+          points: 10,
+          scenario: "Your team has been asked to present a proposal to management. You only have a short time and several people want to speak.",
+          prompt: "What should the team do before presenting?",
+          hint: "Representing a team works best when the team is prepared and united.",
+          explanation: "When representing a team, you should identify the audience, prepare thoroughly, plan who says what, stay united, and check the available time.",
+          answers: [
+            { text: "Plan as a team who says what, who answers questions, and what can be promised", correct: true },
+            { text: "Let each person speak for as long as they want", correct: false },
+            { text: "Avoid consulting everyone so the message is quicker to prepare", correct: false },
+            { text: "Promise anything requested to make the audience happy", correct: false }
+          ]
+        },
+        {
+          id: "q12",
+          type: "True or false",
+          topic: "review",
+          points: 8,
+          prompt: "Reviewing team performance helps identify changes needed for growth and progress.",
+          hint: "A review is not only about judging the past. It helps improve future work.",
+          explanation: "Reviewing performance helps the team identify what needs to change so it can grow and improve.",
+          answers: [
+            { text: "True", correct: true },
+            { text: "False", correct: false }
+          ]
+        }
+      ];
+
+      let state = {};
+
+      function resetState() {
+        state = {
+          questions: shuffle(baseQuestions.map(cloneQuestion)),
+          current: 0,
+          score: 0,
+          streak: 0,
+          answered: 0,
+          correct: 0,
+          unlocked: new Set(),
+          correctByTopic: {
+            teamwork: 0,
+            participation: 0,
+            negotiation: 0,
+            decision: 0,
+            planning: 0,
+            communication: 0,
+            representation: 0,
+            review: 0
+          },
+          locked: false,
+          lastCorrect: false
+        };
+        state.questions.forEach(q => {
+          if (q.answers) q.answers = shuffle(q.answers);
+          if (q.pairs) q.dragOptions = shuffle(q.pairs.map(p => p.match));
+          if (q.items) q.shownItems = shuffle(q.items.slice());
+        });
+      }
+
+      function cloneQuestion(q) {
+        return JSON.parse(JSON.stringify(q));
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function updateHud() {
+        const total = state.questions.length;
+        const progress = Math.round((state.current / total) * 100);
+        progressFill.style.width = progress + "%";
+        progressText.textContent = state.current < total ? "Question " + (state.current + 1) + " of " + total : "Quest complete";
+        levelProgressText.textContent = progress + "% complete";
+        scoreText.textContent = state.score;
+        streakText.textContent = state.streak;
+        badgeText.textContent = state.unlocked.size;
+
+        const currentLevel = levels.reduce((best, lvl) => state.score >= lvl.min ? lvl : best, levels[0]);
+        levelLabel.textContent = currentLevel.label;
+
+        badgeRow.innerHTML = badges.map(b => {
+          const unlocked = state.unlocked.has(b.id);
+          return '<span class="badge ' + (unlocked ? 'unlocked' : '') + '">' + b.icon + ' ' + b.name + '</span>';
+        }).join("");
+      }
+
+      function renderQuestion() {
+        updateHud();
+        state.locked = false;
+        const q = state.questions[state.current];
+
+        if (!q) {
+          renderResults();
+          return;
+        }
+
+        let html = `
+          <article class="question-card">
+            <span class="question-type">${escapeHtml(q.type)}</span>
+            ${q.scenario ? `<div class="scenario-box"><strong>Scenario:</strong> ${escapeHtml(q.scenario)}</div>` : ""}
+            <h2 class="question-title">${escapeHtml(q.prompt)}</h2>
+        `;
+
+        if (q.drag) html += renderDragQuestion(q);
+        else if (q.order) html += renderOrderQuestion(q);
+        else html += renderChoiceQuestion(q);
+
+        html += `
+            <div class="controls">
+              <button class="quiz-btn secondary" id="hintBtn" type="button">Show hint</button>
+              <button class="quiz-btn" id="checkBtn" type="button">Check answer</button>
+              <button class="quiz-btn" id="nextBtn" type="button" disabled>Next challenge</button>
+            </div>
+            <div class="hint-box" id="hintBox" hidden>💡 ${escapeHtml(q.hint)}</div>
+            <div class="feedback-box" id="feedbackBox"></div>
+          </article>
+        `;
+
+        quizArea.innerHTML = html;
+
+        app.querySelector("#hintBtn").addEventListener("click", () => {
+          app.querySelector("#hintBox").hidden = false;
+          playTone("hint");
+        });
+
+        app.querySelector("#checkBtn").addEventListener("click", () => checkAnswer(q));
+        app.querySelector("#nextBtn").addEventListener("click", () => {
+          state.current++;
+          renderQuestion();
+        });
+
+        if (q.drag) setupDragAndDrop();
+        if (q.order) setupOrdering();
+        if (!q.drag && !q.order) setupChoiceSelection(q);
+      }
+
+      function renderChoiceQuestion(q) {
+        return `
+          <div class="answer-list" role="${q.multi ? "group" : "radiogroup"}" aria-label="Answer choices">
+            ${q.answers.map((a, i) => `
+              <button class="answer-option" type="button" data-index="${i}" aria-pressed="false">
+                ${escapeHtml(a.text)}
+              </button>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      function renderDragQuestion(q) {
+        return `
+          <div class="drag-zone">
+            <p><strong>Drag each example to the matching pillar.</strong> Keyboard option: select an item, then select a target.</p>
+            <div class="drag-bank" id="dragBank">
+              ${q.dragOptions.map((text, i) => `
+                <div class="drag-item" tabindex="0" draggable="true" data-value="${escapeAttr(text)}" id="drag-${i}">
+                  ${escapeHtml(text)}
+                </div>
+              `).join("")}
+            </div>
+            <div class="drop-grid">
+              ${q.pairs.map((p, i) => `
+                <div class="drop-row">
+                  <div class="drop-label">${escapeHtml(p.label)}</div>
+                  <div class="drop-target" tabindex="0" data-label="${escapeAttr(p.label)}" aria-label="Drop target for ${escapeAttr(p.label)}"></div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderOrderQuestion(q) {
+        return `
+          <div class="order-list" id="orderList">
+            ${q.shownItems.map((item, i) => `
+              <div class="order-item" data-value="${escapeAttr(item)}">
+                <span>${escapeHtml(item)}</span>
+                <span class="move-buttons">
+                  <button type="button" data-move="up" aria-label="Move up">↑</button>
+                  <button type="button" data-move="down" aria-label="Move down">↓</button>
+                </span>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      function setupChoiceSelection(q) {
+        const buttons = [...app.querySelectorAll(".answer-option")];
+        buttons.forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (state.locked) return;
+            if (!q.multi) {
+              buttons.forEach(b => {
+                b.classList.remove("selected");
+                b.setAttribute("aria-pressed", "false");
+              });
+            }
+            btn.classList.toggle("selected");
+            btn.setAttribute("aria-pressed", btn.classList.contains("selected") ? "true" : "false");
+          });
+        });
+      }
+
+      function setupDragAndDrop() {
+        let selectedKeyboardItem = null;
+
+        app.querySelectorAll(".drag-item").forEach(item => {
+          item.addEventListener("dragstart", e => {
+            e.dataTransfer.setData("text/plain", item.dataset.value);
+            e.dataTransfer.setData("id", item.id);
+          });
+
+          item.addEventListener("click", () => {
+            if (state.locked) return;
+            selectedKeyboardItem = item;
+            app.querySelectorAll(".drag-item").forEach(x => x.style.outline = "");
+            item.style.outline = "3px solid rgba(2,195,154,0.55)";
+          });
+
+          item.addEventListener("keydown", e => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              item.click();
+            }
+          });
+        });
+
+        app.querySelectorAll(".drop-target").forEach(target => {
+          target.addEventListener("dragover", e => {
+            e.preventDefault();
+            target.classList.add("over");
+          });
+
+          target.addEventListener("dragleave", () => target.classList.remove("over"));
+
+          target.addEventListener("drop", e => {
+            e.preventDefault();
+            target.classList.remove("over");
+            const id = e.dataTransfer.getData("id");
+            const item = document.getElementById(id);
+            placeDragItem(target, item);
+          });
+
+          target.addEventListener("click", () => {
+            if (selectedKeyboardItem && !state.locked) {
+              placeDragItem(target, selectedKeyboardItem);
+              selectedKeyboardItem.style.outline = "";
+              selectedKeyboardItem = null;
+            }
+          });
+
+          target.addEventListener("keydown", e => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              target.click();
+            }
+          });
+        });
+      }
+
+      function placeDragItem(target, item) {
+        if (!item) return;
+        if (target.firstElementChild) {
+          app.querySelector("#dragBank").appendChild(target.firstElementChild);
+        }
+        target.appendChild(item);
+        playTone("move");
+      }
+
+      function setupOrdering() {
+        app.querySelectorAll(".move-buttons button").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (state.locked) return;
+            const item = btn.closest(".order-item");
+            const list = app.querySelector("#orderList");
+            if (btn.dataset.move === "up" && item.previousElementSibling) {
+              list.insertBefore(item, item.previousElementSibling);
+              playTone("move");
+            }
+            if (btn.dataset.move === "down" && item.nextElementSibling) {
+              list.insertBefore(item.nextElementSibling, item);
+              playTone("move");
+            }
+          });
+        });
+      }
+
+      function checkAnswer(q) {
+        if (state.locked) return;
+
+        let correct = false;
+
+        if (q.drag) {
+          correct = q.pairs.every(pair => {
+            const target = app.querySelector('.drop-target[data-label="' + cssEscape(pair.label) + '"]');
+            return target && target.firstElementChild && target.firstElementChild.dataset.value === pair.match;
+          });
+        } else if (q.order) {
+          const currentOrder = [...app.querySelectorAll(".order-item")].map(x => x.dataset.value);
+          correct = currentOrder.every((item, index) => item === q.items[index]);
+        } else if (q.multi) {
+          const selectedIndexes = [...app.querySelectorAll(".answer-option.selected")].map(b => Number(b.dataset.index));
+          const selectedTexts = selectedIndexes.map(i => q.answers[i].text).sort();
+          const correctTexts = q.answers.filter(a => a.correct).map(a => a.text).sort();
+          correct = arraysEqual(selectedTexts, correctTexts);
+          showChoiceMarking(q);
+        } else {
+          const selected = app.querySelector(".answer-option.selected");
+          correct = selected ? q.answers[Number(selected.dataset.index)].correct : false;
+          showChoiceMarking(q);
+        }
+
+        state.locked = true;
+        state.answered++;
+        state.lastCorrect = correct;
+
+        if (correct) {
+          state.correct++;
+          state.score += q.points;
+          state.streak++;
+          state.correctByTopic[q.topic] = (state.correctByTopic[q.topic] || 0) + 1;
+          playTone("correct");
+          burstSparkles();
+        } else {
+          state.streak = 0;
+          playTone("incorrect");
+        }
+
+        unlockBadges();
+
+        const feedback = app.querySelector("#feedbackBox");
+        feedback.classList.add("show");
+        feedback.innerHTML = `
+          <strong>${correct ? "Correct! Reward unlocked progress." : "Not quite yet."}</strong><br>
+          ${correct ? "You earned " + q.points + " points." : "Review the teaching note, then continue to build your score."}
+          <br><br><strong>Why:</strong> ${escapeHtml(q.explanation)}
+        `;
+
+        app.querySelector("#checkBtn").disabled = true;
+        app.querySelector("#nextBtn").disabled = false;
+        if (state.current === state.questions.length - 1) {
+          app.querySelector("#nextBtn").textContent = "View results summary";
+        }
+
+        updateHud();
+      }
+
+      function showChoiceMarking(q) {
+        app.querySelectorAll(".answer-option").forEach(btn => {
+          const answer = q.answers[Number(btn.dataset.index)];
+          if (answer.correct) btn.classList.add("correct");
+          if (!answer.correct && btn.classList.contains("selected")) btn.classList.add("incorrect");
+        });
+      }
+
+      function unlockBadges() {
+        let unlockedNew = false;
+        badges.forEach(b => {
+          if (!state.unlocked.has(b.id) && b.rule(state)) {
+            state.unlocked.add(b.id);
+            unlockedNew = true;
+          }
+        });
+        if (unlockedNew) {
+          playTone("badge");
+          burstSparkles();
+        }
+      }
+
+      function renderResults() {
+        progressFill.style.width = "100%";
+        levelProgressText.textContent = "100% complete";
+        progressText.textContent = "Quest complete";
+
+        const totalPoints = state.questions.reduce((sum, q) => sum + q.points, 0);
+        const percent = Math.round((state.score / totalPoints) * 100);
+        const currentLevel = levels.reduce((best, lvl) => state.score >= lvl.min ? lvl : best, levels[0]);
+
+        let strength = "You are building a solid teamwork foundation.";
+        if (percent >= 85) strength = "Excellent work. You showed strong teamwork judgement across the quest.";
+        else if (percent >= 65) strength = "Great progress. You understand many key teamwork behaviours.";
+        else if (percent >= 45) strength = "Good start. Review the feedback notes and replay to strengthen your teamwork skills.";
+
+        quizArea.innerHTML = `
+          <section class="victory" aria-label="Results summary">
+            <h2>Quest Complete!</h2>
+            <p>${strength}</p>
+
+            <div class="summary-grid">
+              <div class="summary-card"><strong>${state.score}</strong><span>points earned</span></div>
+              <div class="summary-card"><strong>${percent}%</strong><span>overall result</span></div>
+              <div class="summary-card"><strong>${state.correct}/${state.questions.length}</strong><span>correct answers</span></div>
+              <div class="summary-card"><strong>${state.unlocked.size}</strong><span>badges unlocked</span></div>
+            </div>
+
+            <p><strong>Level reached:</strong> ${escapeHtml(currentLevel.label)}</p>
+            <p><strong>Badges:</strong> ${[...state.unlocked].map(id => {
+              const b = badges.find(x => x.id === id);
+              return b ? b.icon + " " + b.name : "";
+            }).join(", ") || "Replay the quest to unlock your first badge."}</p>
+
+            <p><strong>Next step:</strong> Revisit any feedback notes you found challenging, then try a fresh attempt. The question order and answer choices will reshuffle.</p>
+
+            <div class="controls" style="justify-content:center;">
+              <button class="quiz-btn" id="restartBtn" type="button">Start fresh attempt</button>
+            </div>
+          </section>
+        `;
+
+        updateHud();
+        playTone("complete");
+        burstSparkles();
+        app.querySelector("#restartBtn").addEventListener("click", () => {
+          resetState();
+          renderQuestion();
+        });
+      }
+
+      function arraysEqual(a, b) {
+        return a.length === b.length && a.every((value, index) => value === b[index]);
+      }
+
+      function burstSparkles() {
+        const rect = app.getBoundingClientRect();
+        for (let i = 0; i < 14; i++) {
+          const sparkle = document.createElement("span");
+          sparkle.className = "sparkle";
+          sparkle.style.left = (rect.left + window.scrollX + Math.random() * rect.width) + "px";
+          sparkle.style.top = (rect.top + window.scrollY + 80 + Math.random() * 260) + "px";
+          sparkle.style.background = i % 2 ? "#02c39a" : "#ffd166";
+          document.body.appendChild(sparkle);
+          setTimeout(() => sparkle.remove(), 900);
+        }
+      }
+
+      function playTone(type) {
+        if (!soundToggle.checked) return;
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          const settings = {
+            correct: [660, 0.08],
+            incorrect: [180, 0.07],
+            hint: [420, 0.05],
+            badge: [880, 0.11],
+            complete: [950, 0.14],
+            move: [360, 0.04]
+          }[type] || [440, 0.05];
+
+          osc.frequency.setValueAtTime(settings[0], ctx.currentTime);
+          osc.type = "sine";
+          gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.055, ctx.currentTime + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + settings[1]);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + settings[1] + 0.02);
+        } catch (e) {
+          // Sound is optional, so the quiz continues if audio is blocked.
+        }
+      }
+
+      function cssEscape(value) {
+        if (window.CSS && CSS.escape) return CSS.escape(value);
+        return value.replace(/"/g, '\\"');
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function escapeAttr(value) {
+        return escapeHtml(value).replace(/`/g, "&#096;");
+      }
+
+      resetState();
+      renderQuestion();
+    })();
+  </script>
+</div>
